@@ -2,13 +2,37 @@
 
 ## Index
 
-- [v1.9.0.0 — Onboarding beginner/expert layer](#v1900)
 - [v2.0.0.0 — Polish & Release](#v2000)
-
-## v1.9.0.0 — Onboarding beginner/expert layer
-
-First-run wizard asks beginner vs expert. Beginner → guided tutorial flow after lock. Expert → dialog listing where to find help.
 
 ## v2.0.0.0 — Polish & Release
 
-Bug sweep, a11y audit, perf pass (lazy-load Data Tools + Dev Mode + Notices + AI to keep main bundle lean), real PWA icon set (192/512/maskable PNGs), live cross-tab sync, dashboard grid gap fix, opt-in anonymous device pings for real user count (requires privacy terms update), docs freeze.
+Final pre-stable release. Focus areas:
+
+### Performance
+
+- Lazy-load heavy routes (Data Tools, Dev Mode, Notices, AI) to reduce main bundle size below 500 KB
+- Add `React.lazy` + `Suspense` boundaries with skeletons
+
+### Polish
+
+- Dashboard grid gap fix (investment donut empty state)
+- Real PWA icon set — generate 192/512/maskable PNGs from the golden FX logo
+- Live cross-tab sync via `BroadcastChannel` (wallets, records, settings)
+- Keyboard shortcuts — wire up nav shortcuts documented in Help (Ctrl+Shift+L, D, W, R)
+
+### Accessibility
+
+- Full a11y audit: focus order, ARIA labels, color contrast on gold accents
+- Screen reader test on Onboarding, Wallets, Records
+
+### Privacy & scale
+
+- Opt-in anonymous device pings for real user count (requires privacy terms update)
+- Optional telemetry toggle in Settings
+
+### Docs & Release
+
+- Docs freeze — all markdown files reviewed and consistent
+- `docs/proposal-supabase-feedback.md` archived as `archive/` (historical)
+- README updated for public release
+- Tag `v2.0.0.0` (stable, no `-beta` suffix)

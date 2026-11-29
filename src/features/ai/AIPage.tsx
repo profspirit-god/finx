@@ -4,6 +4,7 @@ import { getAISettings, hasApiKey } from './lib/settings';
 import AISettingsForm from './components/AISettingsForm';
 import ChatView from './components/ChatView';
 import type { AISettings } from '@/lib/db/schema';
+import { ContextualNudge } from '@/features/tutorial';
 
 export default function AIPage() {
   const [loading, setLoading] = useState(true);
@@ -41,6 +42,10 @@ export default function AIPage() {
             Connect an AI provider to use the assistant. Your API key is stored encrypted in this browser only.
           </p>
         </div>
+        <ContextualNudge
+          id="ai-first-visit"
+          message="Bring your own API key. FinX doesn't include AI — you pick the provider. Groq, Gemini, and OpenRouter all offer free tiers."
+        />
         <div className="glass-strong p-5">
           <AISettingsForm
             onSaved={() => void reload()}
@@ -53,6 +58,10 @@ export default function AIPage() {
 
   return (
     <>
+      <ContextualNudge
+        id="ai-first-visit"
+        message="Bring your own API key. FinX doesn't include AI — you pick the provider. Groq, Gemini, and OpenRouter all offer free tiers."
+      />
       <ChatView
         key={refreshKey}
         onOpenSettings={() => setShowSettings(true)}

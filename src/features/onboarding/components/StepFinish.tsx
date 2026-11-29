@@ -6,8 +6,8 @@ type Props = { onNext: () => void };
 export default function StepFinish({ onNext }: Props) {
   return (
     <OnboardingShell
-      step={5}
-      totalSteps={5}
+      step={6}
+      totalSteps={6}
       title="You're all set"
       subtitle="FinX will lock immediately so you can confirm your PIN."
       footer={<Button onClick={onNext}>Lock and continue</Button>}
