@@ -7,7 +7,6 @@ export function getDB(): Promise<IDBPDatabase<FinXDB>> {
   if (!dbPromise) {
     dbPromise = openDB<FinXDB>(DB_NAME, DB_VERSION, {
       async upgrade(db, oldVersion, newVersion, transaction) {
-        // 1. Initial Schema
         if (oldVersion < 1) {
           db.createObjectStore('users', { keyPath: 'id' });
           db.createObjectStore('settings', { keyPath: 'id' });
@@ -21,27 +20,21 @@ export function getDB(): Promise<IDBPDatabase<FinXDB>> {
           const rc = db.createObjectStore('receipts', { keyPath: 'id' });
           rc.createIndex('by-record', 'recordId');
         }
-
-        // 2. AI Settings (v2)
         if (oldVersion < 2) {
           db.createObjectStore('ai_settings', { keyPath: 'id' });
           const m = db.createObjectStore('ai_messages', { keyPath: 'id' });
           m.createIndex('by-created', 'createdAt');
         }
-
-        // 3. AI History (v3)
         if (oldVersion < 3) {
           const conv = db.createObjectStore('ai_conversations', { keyPath: 'id' });
           conv.createIndex('by-updated', 'updatedAt');
-
-          // Recreate ai_messages to add the new index and handle migration
           db.deleteObjectStore('ai_messages');
           const msgs = db.createObjectStore('ai_messages', { keyPath: 'id' });
           msgs.createIndex('by-conversation', 'conversationId');
           msgs.createIndex('by-created', 'createdAt');
-          
-          // Note: Since we deleted the store, existing test messages are wiped.
-          // This is acceptable for beta and avoids complex async migration logic.
+        }
+        if (oldVersion < 4) {
+          db.createObjectStore('tutorial_progress', { keyPath: 'id' });
         }
       },
       blocked() { console.warn('[FinX] IndexedDB blocked by another tab'); },
@@ -52,7 +45,9 @@ export function getDB(): Promise<IDBPDatabase<FinXDB>> {
   return dbPromise;
 }
 
-export type StoreName = 'users' | 'settings' | 'wallets' | 'records' | 'receipts' | 'ai_settings' | 'ai_conversations' | 'ai_messages';
+export type StoreName =
+  | 'users' | 'settings' | 'wallets' | 'records' | 'receipts'
+  | 'ai_settings' | 'ai_conversations' | 'ai_messages' | 'tutorial_progress';
 
 export async function dbGetAll(store: StoreName) {
   const db = await getDB();
@@ -61,7 +56,10 @@ export async function dbGetAll(store: StoreName) {
 
 export async function dbClearAll(): Promise<void> {
   const db = await getDB();
-  const stores: StoreName[] = ['users', 'settings', 'wallets', 'records', 'receipts', 'ai_settings', 'ai_conversations', 'ai_messages'];
+  const stores: StoreName[] = [
+    'users', 'settings', 'wallets', 'records', 'receipts',
+    'ai_settings', 'ai_conversations', 'ai_messages', 'tutorial_progress',
+  ];
   const tx = db.transaction(stores, 'readwrite');
   await Promise.all([...stores.map((s) => tx.objectStore(s).clear()), tx.done]);
 }

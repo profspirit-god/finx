@@ -4,8 +4,10 @@ import StepSignup from './components/StepSignup';
 import StepTerms from './components/StepTerms';
 import StepPin from './components/StepPin';
 import StepPersonalize from './components/StepPersonalize';
+import StepExperience from './components/StepExperience';
 import StepFinish from './components/StepFinish';
 import { useAuthStore } from '@/features/auth';
+import { useTutorialStore } from '@/features/tutorial/state/tutorial.store';
 
 type Draft = {
   displayName: string;
@@ -17,19 +19,24 @@ type Draft = {
     monthlyIncomeEstimate: number | null;
     savingsGoalEstimate: number | null;
   } | null;
+  mode: 'beginner' | 'expert' | null;
 };
 
 export default function OnboardingWizard() {
   const navigate = useNavigate();
   const signup = useAuthStore((s) => s.signup);
   const completePersonalization = useAuthStore((s) => s.completePersonalization);
+  const setTutorialMode = useTutorialStore((s) => s.setMode);
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft>({
     displayName: '',
     password: '',
     pin: '',
     personalize: null,
+    mode: null,
   });
+
+  const totalSteps = 6;
 
   return (
     <>
@@ -59,6 +66,14 @@ export default function OnboardingWizard() {
         />
       )}
       {step === 5 && (
+        <StepExperience
+          onNext={(mode) => {
+            setDraft((d) => ({ ...d, mode }));
+            setStep(6);
+          }}
+        />
+      )}
+      {step === 6 && (
         <StepFinish
           onNext={async () => {
             await signup({
@@ -69,7 +84,9 @@ export default function OnboardingWizard() {
             if (draft.personalize) {
               await completePersonalization(draft.personalize);
             }
-            // Auth state is now 'locked' — guard will route to /lock
+            if (draft.mode) {
+              await setTutorialMode(draft.mode);
+            }
             navigate('/lock', { replace: true });
           }}
         />

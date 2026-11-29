@@ -43,45 +43,30 @@ export type AIMessage = {
   createdAt: number;
 };
 
+export type TutorialMode = 'beginner' | 'expert' | null;
+
+export type TutorialProgress = {
+  id: 'tutorial_progress';
+  mode: TutorialMode;
+  completedSteps: string[];
+  skipped: boolean;
+  startedAt: number | null;
+  completedAt: number | null;
+  expertDialogShown: boolean;
+  updatedAt: number;
+};
+
 export interface FinXDB extends DBSchema {
-  users: {
-    key: string;
-    value: User;
-  };
-  settings: {
-    key: string;
-    value: Settings;
-  };
-  wallets: {
-    key: string;
-    value: Wallet;
-    indexes: { 'by-updated': number; 'by-type': string };
-  };
-  records: {
-    key: string;
-    value: Record;
-    indexes: { 'by-wallet': string; 'by-created': number; 'by-occurred': number };
-  };
-  receipts: {
-    key: string;
-    value: StoredReceipt;
-    indexes: { 'by-record': string };
-  };
-  ai_settings: {
-    key: string;
-    value: AISettings;
-  };
-  ai_conversations: {
-    key: string;
-    value: AIConversation;
-    indexes: { 'by-updated': number };
-  };
-  ai_messages: {
-    key: string;
-    value: AIMessage;
-    indexes: { 'by-conversation': string; 'by-created': number };
-  };
+  users: { key: string; value: User };
+  settings: { key: string; value: Settings };
+  wallets: { key: string; value: Wallet; indexes: { 'by-updated': number; 'by-type': string } };
+  records: { key: string; value: Record; indexes: { 'by-wallet': string; 'by-created': number; 'by-occurred': number } };
+  receipts: { key: string; value: StoredReceipt; indexes: { 'by-record': string } };
+  ai_settings: { key: string; value: AISettings };
+  ai_conversations: { key: string; value: AIConversation; indexes: { 'by-updated': number } };
+  ai_messages: { key: string; value: AIMessage; indexes: { 'by-conversation': string; 'by-created': number } };
+  tutorial_progress: { key: string; value: TutorialProgress };
 }
 
 export const DB_NAME = 'finx';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
