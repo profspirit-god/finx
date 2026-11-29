@@ -1,5 +1,6 @@
 import ProfileSection from './components/ProfileSection';
 import SecuritySection from './components/SecuritySection';
+import DataSection from './components/DataSection';
 import AppearanceSection from './components/AppearanceSection';
 
 export default function SettingsPage() {
@@ -12,6 +13,7 @@ export default function SettingsPage() {
 
       <ProfileSection />
       <SecuritySection />
+      <DataSection />
       <AppearanceSection />
     </div>
   );
