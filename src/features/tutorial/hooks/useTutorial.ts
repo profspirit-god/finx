@@ -32,7 +32,7 @@ export function useTutorial() {
     tasks,
     requiredCompleted,
     requiredTotal: requiredTasks.length,
-    allRequiredDone,
+    allDone: requiredTasks.length === requiredCompleted,
     shouldShow,
     setMode: store.setMode,
     markComplete: store.markComplete,
