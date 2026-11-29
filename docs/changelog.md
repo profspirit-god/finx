@@ -13,6 +13,12 @@
 - [v1.0.0.1](#v1001)
 - [v1.0.0.0](#v1000)
 
+## v1.7.2.1-beta
+
+### Fixed
+
+- **Mobile AI chat layout** — when "Save chat history" was enabled, the conversation sidebar forced the chat area to shrink to a sliver on mobile, causing horizontal overflow and a 2-character-wide text input. Fix: hide the sidebar on mobile (`hidden md:flex`), add a hamburger button in the chat header, and a slide-in drawer for switching conversations. Reported by `userhidbyme`.
+
 ## v1.7.2.0-beta
 
 ### Added

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Send, Trash2, Settings as SettingsIcon, StopCircle, Plus } from 'lucide-react';
+import { Send, Trash2, Settings as SettingsIcon, StopCircle, Plus, Menu, X } from 'lucide-react';
 import { Button, useToast } from '@/ui';
 import { getCachedKey } from '../lib/keyCache';
 import { decryptString } from '../lib/crypto';
@@ -37,11 +37,11 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
   const [sending, setSending] = useState(false);
   const [showCommands, setShowCommands] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastConvIdRef = useRef<string | null>(null);
 
-  // Load conversation list on mount (if saveHistory)
   useEffect(() => {
     void (async () => {
       if (!saveHistory) {
@@ -59,29 +59,28 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
     })();
   }, [saveHistory]);
 
-  // Scroll to bottom when messages change
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
-  // Switch conversation
   const switchTo = async (id: string) => {
     setActiveId(id);
     const msgs = await listMessages(id);
     setMessages(msgs);
+    setMobileSidebarOpen(false);
   };
 
   const newChat = () => {
     setActiveId(null);
     setMessages([]);
     lastConvIdRef.current = null;
+    setMobileSidebarOpen(false);
   };
 
   const clearChat = async () => {
     setActiveId(null);
     setMessages([]);
     lastConvIdRef.current = null;
-    // Note: this doesn't delete saved conversations. Only clears the active view.
   };
 
   const ensureConversation = async (firstMessage: string): Promise<string> => {
@@ -162,7 +161,6 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
       setInput('');
       if (saveHistory) {
         await Promise.all([saveMessage(sysMsg), saveMessage(botMsg)]);
-        // Rename conversation if it was just "New chat"
         if (lastConvIdRef.current === convId) {
           void updateConversation(convId, { title: 'Help' });
         }
@@ -215,15 +213,13 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
 
     setMessages((m) => [...m, userMsg, assistantMsg]);
     setInput('');
-    setShowCommands(false);
     setSending(true);
 
     if (saveHistory) {
       await Promise.all([saveMessage(userMsg), saveMessage(assistantMsg)]);
-      // Update title if this is the first real message of a new conversation
       if (lastConvIdRef.current === convId && cmd === null) {
         void updateConversation(convId, { title: deriveTitle(input) });
-        lastConvIdRef.current = null; // only rename once
+        lastConvIdRef.current = null;
       }
     }
 
@@ -286,42 +282,88 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
 
   if (loading) return <div className="p-8 text-center text-dim text-sm">Loading chat…</div>;
 
+  const conversationList = (
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={newChat}
+        leftIcon={<Plus size={14} />}
+        className="mb-2 w-full"
+      >
+        New chat
+      </Button>
+      <div className="flex-1 overflow-y-auto space-y-1">
+        {conversations.length === 0 && (
+          <p className="text-xs text-mute p-2">No saved chats yet.</p>
+        )}
+        {conversations.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => void switchTo(c.id)}
+            className={[
+              'w-full text-left px-2 py-1.5 rounded-lg text-xs truncate transition-colors',
+              activeId === c.id
+                ? 'bg-gold-400/15 text-gold-400'
+                : 'text-dim hover:bg-white/5 hover:text-white',
+            ].join(' ')}
+          >
+            {c.title}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
   return (
-    <div className="flex gap-3 h-[calc(100vh-140px)]">
-      {/* Conversation sidebar (only when saveHistory) */}
+    <div className="flex gap-3 h-[calc(100vh-140px)] w-full min-w-0">
+      {/* Desktop sidebar */}
       {saveHistory && (
-        <aside className="w-56 glass-strong p-2 flex flex-col shrink-0">
-          <Button variant="secondary" size="sm" onClick={newChat} leftIcon={<Plus size={14} />} className="mb-2">
-            New chat
-          </Button>
-          <div className="flex-1 overflow-y-auto space-y-1">
-            {conversations.length === 0 && (
-              <p className="text-xs text-mute p-2">No saved chats yet.</p>
-            )}
-            {conversations.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => void switchTo(c.id)}
-                className={[
-                  'w-full text-left px-2 py-1.5 rounded-lg text-xs truncate transition-colors',
-                  activeId === c.id
-                    ? 'bg-gold-400/15 text-gold-400'
-                    : 'text-dim hover:bg-white/5 hover:text-white',
-                ].join(' ')}
-              >
-                {c.title}
-              </button>
-            ))}
-          </div>
+        <aside className="hidden md:flex w-56 glass-strong p-2 flex-col shrink-0">
+          {conversationList}
         </aside>
+      )}
+
+      {/* Mobile drawer */}
+      {saveHistory && mobileSidebarOpen && (
+        <div className="md:hidden fixed inset-0 z-50">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          <aside className="relative h-full w-[280px] max-w-[80vw] glass-strong p-3 flex flex-col">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm font-semibold">Conversations</p>
+              <button
+                onClick={() => setMobileSidebarOpen(false)}
+                aria-label="Close"
+                className="p-1 rounded text-dim hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {conversationList}
+          </aside>
+        </div>
       )}
 
       {/* Main chat area */}
       <div className="flex flex-col flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h1 className="text-2xl font-semibold">AI Assistant</h1>
-          <div className="flex gap-1">
+          <div className="flex items-center gap-2 min-w-0">
+            {saveHistory && (
+              <button
+                onClick={() => setMobileSidebarOpen(true)}
+                aria-label="Open conversations"
+                className="md:hidden p-2 -ml-2 rounded-lg text-dim hover:text-white hover:bg-white/5 shrink-0"
+              >
+                <Menu size={18} />
+              </button>
+            )}
+            <h1 className="text-2xl font-semibold truncate">AI Assistant</h1>
+          </div>
+          <div className="flex gap-1 shrink-0">
             <Button variant="ghost" size="sm" onClick={clearChat} leftIcon={<Trash2 size={14} />}>
               Clear
             </Button>
@@ -362,7 +404,7 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
             <textarea
               value={input}
               onChange={(e) => handleInputChange(e.target.value)}
-              placeholder="Message the assistant… (type / for commands)"
+              placeholder="Message the assistant…"
               rows={1}
               maxLength={2000}
               onKeyDown={(e) => {
@@ -372,7 +414,7 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
                 }
                 if (e.key === 'Escape') setShowCommands(false);
               }}
-              className="flex-1 bg-transparent border-0 outline-none resize-none text-sm px-2 py-2 max-h-32"
+              className="flex-1 min-w-0 bg-transparent border-0 outline-none resize-none text-sm px-2 py-2 max-h-32"
             />
             {sending ? (
               <Button variant="danger" onClick={stop} leftIcon={<StopCircle size={14} />}>
