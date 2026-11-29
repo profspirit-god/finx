@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { DevGuard, DevLogin, DevDashboard } from '@/features/dev-mode';
 import { NoticesPage } from '@/features/notices';
 import { AIPage } from '@/features/ai';
+import { SettingsPage } from '@/features/settings';
 
 function Placeholder({ label }: { label: string }) {
   return (
@@ -169,7 +170,7 @@ export const routes: { path: string; element: ReactElement }[] = [
   { path: '/records/:id',  element: <RecordDetail /> },
   { path: '/data-tools',   element: <DataToolsPage /> },
   { path: '/ai',  element: <AIPage /> },
-  { path: '/settings',     element: <Placeholder label="Settings" /> },
+  { path: '/settings',     element: <SettingsPage /> },
   { path: '/notices',    element: <NoticesPage /> },
   { path: '/help',         element: <HelpPage /> },
   { path: '/lock',         element: <LockScreen /> },
