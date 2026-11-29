@@ -15,6 +15,23 @@ import type { Notice } from './types';
  */
 export const NOTICES: Notice[] = [
     {
+      id: 'n-2026-11-29-tutorial-settings-help',
+      version: '1.9.0.0-beta',
+      date: new Date('2026-11-29T20:00:00Z').getTime(),
+      category: 'feature',
+      title: 'Settings, Help guide, and a guided tutorial',
+      body:
+        'Big update — three new features landed together.\n\n' +
+        '**Settings** — Full control panel: edit your name, change PIN or password, see how much local storage you use, migrate to a new currency, and toggle reduced animations.\n\n' +
+        '**Help guide** — Searchable guides for every feature, troubleshooting by error code, FAQ, keyboard shortcuts, and a privacy breakdown of what stays on your device.\n\n' +
+        '**Guided tutorial** — New users now get a getting-started checklist on the dashboard that walks through wallets, records, backups, and more. Already familiar with budgeting? Pick "Expert" during onboarding to skip straight to a welcome dialog.\n\n' +
+        '**Fixes** — Feedback submissions now report the correct app version. Chat history on mobile no longer breaks the layout. Currency migration is preview-first and atomic.\n\n' +
+        'Explore the new tabs in the sidebar or open the Help guide to learn more.',
+      actionLabel: 'Open Help',
+      actionHref: '/help',
+      dismissable: true,
+    },
+    {
     id: 'n-2026-11-27-ai-history',
     version: '1.7.2.0-beta',
     date: new Date('2026-11-27T12:00:00Z').getTime(),

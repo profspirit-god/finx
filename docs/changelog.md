@@ -13,6 +13,40 @@
 - [v1.0.0.1](#v1001)
 - [v1.0.0.0](#v1000)
 
+## v1.9.0.0-beta
+
+### Added
+
+- **Onboarding beginner/expert layer** (`src/features/tutorial/`):
+  - New onboarding step (Step 5 of 6) — "How familiar are you with budgeting?" with two cards: beginner (guided tutorial) or expert (brief welcome + help pointers).
+  - `TutorialProgress` store (IndexedDB v4 migration) tracking mode, completed steps, skipped state, expert dialog shown.
+  - **Dashboard checklist** for beginners — 8 tasks (4 required, 4 optional) with progress bar, click to mark done, skip tutorial button.
+  - **Contextual nudges** — small dismissable pills on Wallets, Records, Data Tools, and AI pages, shown once per session.
+  - **Expert welcome dialog** — one-time shortcuts popup for expert users after first dashboard visit.
+  - Settings → Profile: tutorial mode dropdown + restart tutorial button + progress indicator.
+  - `useTutorial` hook — returns tasks with completion state, `shouldShow` flag, and all store actions.
+
+### Changed
+
+- `OnboardingWizard.tsx` — 6 steps (was 5), mode saved to tutorial_progress on finish.
+- `StepFinish.tsx` — step counter updated to 6/6.
+- `DashboardPage.tsx` — mounts `DashboardChecklist` and `ExpertWelcomeDialog` after the notice banner.
+- `WalletList.tsx`, `RecordList.tsx`, `DataToolsPage.tsx`, `AIPage.tsx` — mount `ContextualNudge` (session-scoped).
+- `ProfileSection.tsx` — tutorial preference controls added.
+
+### Design decisions
+
+- **Click-to-complete**: clicking a checklist task marks it done immediately (doesn't wait for wizard completion). Trade-off: users who click but don't finish still get credit. Acceptable for beta.
+- **Session-scoped nudges**: use `sessionStorage` so dismissals last only for the current tab. No persistent tracking complexity.
+- **Expert dialog shows once**: `expertDialogShown` boolean in tutorial_progress ensures it never reappears.
+- **Restart tutorial**: clears progress but keeps mode. Dashboard checklist reappears with 0/8 progress.
+
+### Known gaps
+
+- Checklist "explore dashboard" marks complete on dashboard visit, which is where the checklist appears — so it's essentially auto-completed immediately. This is intentional (you're seeing the dashboard right now), but feels cheap. Future improvement: delay or remove that task.
+- Optional tasks (backup, AI, settings, help) don't block tutorial completion.
+- Nudges use sessionStorage, so they reset on every tab close. If this is too repetitive, switch to localStorage in a future version.
+
 ## v1.8.0.0-beta
 
 ### Added
