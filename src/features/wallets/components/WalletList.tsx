@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button, EmptyState, ErrorState, Skeleton } from '@/ui';
 import { useWallets } from '../hooks/useWallets';
 import WalletCard from './WalletCard';
+import { ContextualNudge } from '@/features/tutorial';
 
 export default function WalletList() {
   const { wallets, loadState, error, refresh } = useWallets();
@@ -17,6 +18,10 @@ export default function WalletList() {
             {active.length} active {active.length === 1 ? 'wallet' : 'wallets'}
           </p>
         </div>
+        <ContextualNudge
+          id="wallets-first-visit"
+          message="Wallets hold the money you want to track. Start with the ones you use most — cash, a bank, or a digital wallet."
+        />
         <Link to="/wallets/new">
           <Button leftIcon={<Plus size={16} strokeWidth={2} />}>Add wallet</Button>
         </Link>

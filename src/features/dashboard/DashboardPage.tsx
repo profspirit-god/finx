@@ -14,6 +14,7 @@ import RecentActivity from './components/RecentActivity';
 import type { TimeRange } from './lib/stats';
 import { useCurrency } from '@/lib/hooks/useCurrency';
 import { DashboardNoticeBanner } from '@/features/notices';
+import { DashboardChecklist, ExpertWelcomeDialog } from '@/features/tutorial';
 
 type RateMode = 'month' | 'day' | 'year';
 
@@ -45,6 +46,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 max-w-6xl">
       <DashboardNoticeBanner />
+      <DashboardChecklist />
+      <ExpertWelcomeDialog />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Dashboard</h1>
