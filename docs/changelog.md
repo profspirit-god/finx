@@ -13,6 +13,48 @@
 - [v1.0.0.1](#v1001)
 - [v1.0.0.0](#v1000)
 
+## v1.8.0.0-beta
+
+### Added
+
+- **Settings page** (`src/features/settings/`) — replaces the placeholder route.
+  - Profile — editable display name, account creation date.
+  - Security — Change PIN, Change Password, Lock now, Reset onboarding, Wipe all data. All use the app's custom `<Dialog>` (no native browser confirms).
+  - Data — Local storage gauge (`navigator.storage.estimate` with row counts), last backup date, link to Data Tools, and **currency migration** with preview (`CurrencyMigrationDialog`).
+  - Appearance — reduce-animations toggle (`useReduceMotion` hook + `data-reduce-motion` attribute) with OS override.
+  - About — version display, check for updates (`reg.update()` + wait for SW state), GitHub links, credits.
+- **Help page** (`src/features/help/`) — replaces the temporary testing page.
+  - Search across all help content with tag-aware ranking.
+  - 5 feature categories: Wallets, Records, Dashboard, Data Tools, AI Assistant, each with expandable sections.
+  - Troubleshooting category with URL/Data/Auth/System error code tables.
+  - FAQ accordion (10 common questions).
+  - Keyboard shortcuts reference (Navigation, AI, General).
+  - Privacy & Data section (green/blue/orange cards: stays on device, goes when you act, never sent).
+  - "Still need help?" footer with feedback button pointer and GitHub link.
+- `src/lib/hooks/useReduceMotion.ts` — manual override hook with `localStorage` persistence and `<html data-reduce-motion>` attribute.
+- `src/features/settings/components/StorageGauge.tsx` — visual storage bar with per-store row counts.
+- `src/features/settings/components/CurrencyMigrationDialog.tsx` — two-step modal (rate input → preview → apply) with atomic transaction.
+
+### Changed
+
+- `src/app/router/routes.tsx` — `/settings` and `/help` wired to real pages.
+- `src/layout/Sidebar/Sidebar.tsx` — version label updated to `v1.8.0.0-beta`.
+- `src/styles/animations.css` — added `data-reduce-motion` CSS override.
+- Removed old temporary Help page test buttons (Lock now, Reset onboarding, Wipe all data) — moved to Settings → Security.
+
+### Design decisions
+
+- **Currency migration** is preview-first, atomic (transaction across `wallets`, `records`, `settings`), invalidates the currency cache, and requires a positive exchange rate. Cannot be undone without a backup.
+- **Reduce animations** has three states: OS default, manual on, manual off. Reset button returns to OS default.
+- **Storage gauge** counts all five stores: wallets, records, receipts, conversations, messages.
+- **Check for updates** uses `ServiceWorkerRegistration.update()`; if no SW registered (dev mode), shows a warning.
+
+### Known gaps
+
+- FAQ and keyboard shortcuts are not included in Help search index (browsable only).
+- Keyboard shortcuts are documented but not all are wired to actual handlers — nav shortcuts are future work.
+- Storage gauge is display-only; no cleanup action yet (deferred to v1.8.1.0 if needed).
+
 ## v1.7.2.1-beta
 
 ### Fixed
