@@ -3,6 +3,9 @@ import { LifeBuoy, MessageSquare, ExternalLink } from 'lucide-react';
 import { Button, Notice } from '@/ui';
 import HelpSearch from './components/HelpSearch';
 import CategoryCard from './components/CategoryCard';
+import FaqAccordion from './components/FaqAccordion';
+import KeyboardShortcuts from './components/KeyboardShortcuts';
+import PrivacySection from './components/PrivacySection';
 import { FEATURE_CATEGORIES } from './content/featureGuides';
 import { TROUBLESHOOTING_CATEGORY } from './content/troubleshooting';
 
@@ -40,6 +43,30 @@ export default function HelpPage() {
             targetSectionId={targetCategory === cat.id ? targetSection : null}
           />
         ))}
+      </div>
+
+      <div className="border-t border-[var(--line)] pt-6 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold">Frequently asked questions</h2>
+          <p className="text-sm text-dim mt-1">Quick answers to common questions.</p>
+        </div>
+        <FaqAccordion />
+      </div>
+
+      <div className="border-t border-[var(--line)] pt-6 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold">Keyboard shortcuts</h2>
+          <p className="text-sm text-dim mt-1">Speed up common actions.</p>
+        </div>
+        <KeyboardShortcuts />
+      </div>
+
+      <div className="border-t border-[var(--line)] pt-6 space-y-4">
+        <div>
+          <h2 className="text-base font-semibold">Privacy & data</h2>
+          <p className="text-sm text-dim mt-1">What stays on your device, what goes to servers, and what never leaves.</p>
+        </div>
+        <PrivacySection />
       </div>
 
       <div className="border-t border-[var(--line)] pt-6">
