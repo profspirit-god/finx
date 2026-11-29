@@ -6,6 +6,7 @@ import { useRecords } from '../hooks/useRecords';
 import RecordRow from './RecordRow';
 import RecordFilters, { type FilterState } from './RecordFilters';
 import { useWallets } from '@/features/wallets/hooks/useWallets';
+import { ContextualNudge } from '@/features/tutorial';
 
 const INITIAL: FilterState = { class: 'all', walletId: 'all', from: '', to: '', search: '' };
 
@@ -44,6 +45,10 @@ export default function RecordList() {
             {hasFilters ? ' (filtered)' : ''}
           </p>
         </div>
+        <ContextualNudge
+          id="records-first-visit"
+          message="Records track money in and out. Use income for money received, expenses for money spent."
+        />
         <Link to="/records/new">
           <Button leftIcon={<Plus size={16} strokeWidth={2} />}>New record</Button>
         </Link>

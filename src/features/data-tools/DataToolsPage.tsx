@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Tabs } from '@/ui';
 import ExportPanel from './components/ExportPanel';
 import ImportPanel from './components/ImportPanel';
+import { ContextualNudge } from '@/features/tutorial';
 
 export default function DataToolsPage() {
   const [tab, setTab] = useState('export');
@@ -24,6 +25,10 @@ export default function DataToolsPage() {
 
       {tab === 'export' && <ExportPanel />}
       {tab === 'import' && <ImportPanel />}
+      <ContextualNudge
+        id="data-tools-first-visit"
+        message="Back up regularly. A full backup is a single file you can restore anywhere — keep it somewhere safe."
+      />
     </div>
   );
 }
