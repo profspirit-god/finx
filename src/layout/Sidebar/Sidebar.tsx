@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import SidebarItem from './SidebarItem';
 import { useNotices } from '@/features/notices';
+import { APP_VERSION } from '@/lib/version';
 
 type NavItem = {
   to: string;
@@ -99,7 +100,7 @@ export default function Sidebar() {
           ))}
         </nav>
         <div className="p-3 text-[10px] text-mute">
-          {expanded ? 'v1.8.0.0-beta — profspirit-god studio' : '©'}
+          {expanded ? `v${APP_VERSION} — profspirit-god studio` : '©'}
         </div>
       </motion.aside>
     </>

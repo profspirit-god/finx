@@ -4,7 +4,7 @@ import { Button, Notice, useToast } from '@/ui';
 import { formatDate } from '@/lib/format/date';
 import SettingsSection from './SettingsSection';
 
-const APP_VERSION = '1.8.0.0-beta';
+import { APP_VERSION } from '@/lib/version';
 
 export default function AboutSection() {
   const toast = useToast();

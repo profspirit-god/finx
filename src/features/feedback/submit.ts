@@ -1,7 +1,7 @@
 import { getFinxClient, isSupabaseConfigured } from '@/lib/supabase';
 import type { FeedbackSubmission } from './types';
 
-const APP_VERSION = '1.6.0.0';
+import { APP_VERSION } from '@/lib/version';
 
 export class FeedbackSubmitError extends Error {
   constructor(message: string, public readonly cause?: unknown) {
