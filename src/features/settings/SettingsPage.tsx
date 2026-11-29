@@ -2,6 +2,7 @@ import ProfileSection from './components/ProfileSection';
 import SecuritySection from './components/SecuritySection';
 import DataSection from './components/DataSection';
 import AppearanceSection from './components/AppearanceSection';
+import AboutSection from './components/AboutSection';
 
 export default function SettingsPage() {
   return (
@@ -15,6 +16,7 @@ export default function SettingsPage() {
       <SecuritySection />
       <DataSection />
       <AppearanceSection />
+      <AboutSection />
     </div>
   );
 }
