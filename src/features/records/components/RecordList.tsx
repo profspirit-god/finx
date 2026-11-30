@@ -43,10 +43,12 @@ export default function RecordList() {
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold">Records</h1>
-          <p className="text-sm text-dim mt-1">
-            {filtered.length} {filtered.length === 1 ? 'record' : 'records'}
-            {hasActiveFilters ? ' (filtered)' : ''}
-          </p>
+          <div className="flex items-center gap-1.5 text-sm text-dim mt-1">
+            <span className="font-medium text-white">{filtered.length}</span>
+            <Receipt size={14} strokeWidth={1.75} />
+            {hasActiveFilters && <span className="text-[var(--sys-orange)]">·</span>}
+            {hasActiveFilters && <span className="text-[var(--sys-orange)] text-xs">filtered</span>}
+          </div>
         </div>
         <div className="flex gap-1 shrink-0">
           <Button
