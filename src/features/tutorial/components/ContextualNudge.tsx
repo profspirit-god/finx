@@ -13,9 +13,7 @@ export default function ContextualNudge({ id, message }: Props) {
     const key = `finx_nudge_${id}`;
     try {
       const seen = sessionStorage.getItem(key);
-      if (!seen) {
-        setVisible(true);
-      }
+      if (!seen) setVisible(true);
     } catch { /* ignore */ }
   }, [id]);
 
@@ -29,11 +27,11 @@ export default function ContextualNudge({ id, message }: Props) {
   if (!visible) return null;
 
   return (
-    <div className="glass p-3 flex items-start gap-3 border border-gold-line animate-slide-up">
+    <div className="glass p-3 flex items-start gap-3 border border-gold-line animate-slide-up w-full">
       <div className="w-7 h-7 rounded-lg bg-gold-400/15 flex items-center justify-center shrink-0">
         <Lightbulb size={14} className="text-gold-400" />
       </div>
-      <p className="text-sm text-dim flex-1">{message}</p>
+      <p className="text-sm text-dim flex-1 min-w-0">{message}</p>
       <button
         onClick={dismiss}
         aria-label="Dismiss"
