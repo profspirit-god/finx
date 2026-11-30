@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Receipt } from 'lucide-react';
+import { Plus, Receipt, Filter, X } from 'lucide-react';
 import { Button, EmptyState, ErrorState, Skeleton } from '@/ui';
 import { useRecords } from '../hooks/useRecords';
-import RecordRow from './RecordRow';
-import RecordFilters, { type FilterState } from './RecordFilters';
 import { useWallets } from '@/features/wallets/hooks/useWallets';
 import { ContextualNudge } from '@/features/tutorial';
+import RecordRow from './RecordRow';
+import RecordFilters, { type FilterState } from './RecordFilters';
 
 const INITIAL: FilterState = { class: 'all', walletId: 'all', from: '', to: '', search: '' };
 
@@ -14,6 +14,7 @@ export default function RecordList() {
   const { records, loadState, error, refresh } = useRecords();
   const { wallets } = useWallets();
   const [filters, setFilters] = useState<FilterState>(INITIAL);
+  const [showFilters, setShowFilters] = useState(false);
 
   const filtered = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
@@ -32,29 +33,60 @@ export default function RecordList() {
     });
   }, [records, filters]);
 
-  const hasFilters =
+  const hasActiveFilters =
     filters.class !== 'all' || filters.walletId !== 'all' || !!filters.from || !!filters.to || !!filters.search;
+
+  const clearFilters = () => setFilters(INITIAL);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold">Records</h1>
-          <p className="text-sm text-dim mt-1">
-            {filtered.length} {filtered.length === 1 ? 'record' : 'records'}
-            {hasFilters ? ' (filtered)' : ''}
-          </p>
+          <div className="flex items-center gap-1.5 text-sm text-dim mt-1">
+            <span className="font-medium text-white">{filtered.length}</span>
+            <Receipt size={14} strokeWidth={1.75} />
+            {hasActiveFilters && <span className="text-[var(--sys-orange)]">·</span>}
+            {hasActiveFilters && <span className="text-[var(--sys-orange)] text-xs">filtered</span>}
+          </div>
         </div>
-        <ContextualNudge
-          id="records-first-visit"
-          message="Records track money in and out. Use income for money received, expenses for money spent."
-        />
-        <Link to="/records/new">
-          <Button leftIcon={<Plus size={16} strokeWidth={2} />}>New record</Button>
-        </Link>
+        <div className="flex gap-1 shrink-0">
+          <Button
+            variant={showFilters || hasActiveFilters ? 'secondary' : 'ghost'}
+            size="sm"
+            leftIcon={<Filter size={14} />}
+            onClick={() => setShowFilters((v) => !v)}
+          >
+            Filter
+            {hasActiveFilters && <span className="ml-1.5 inline-block w-2 h-2 rounded-full bg-gold-400" />}
+          </Button>
+          <Link to="/records/new">
+            <Button size="sm" leftIcon={<Plus size={14} strokeWidth={2} />}>
+              New
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      <RecordFilters filters={filters} wallets={wallets} onChange={setFilters} />
+      <ContextualNudge
+        id="records-first-visit"
+        message="Records track money in and out. Use income for money received, expenses for money spent."
+      />
+
+      {showFilters && (
+        <div className="animate-slide-up">
+          <RecordFilters filters={filters} wallets={wallets} onChange={setFilters} />
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-2 text-xs text-gold-400 hover:text-gold-300 inline-flex items-center gap-1"
+            >
+              <X size={12} /> Clear filters
+            </button>
+          )}
+        </div>
+      )}
 
       {loadState === 'loading' && (
         <div className="space-y-2">
@@ -76,7 +108,7 @@ export default function RecordList() {
           title="Couldn't load records"
           description={error ?? 'Please try again.'}
           onRetry={refresh}
-          helpHref="/help#data-errors"
+          helpHref="/help#errors-data"
         />
       )}
 
@@ -97,7 +129,7 @@ export default function RecordList() {
         <EmptyState
           title="No records match these filters"
           description="Try clearing a filter or widening the date range."
-          action={<Button variant="secondary" onClick={() => setFilters(INITIAL)}>Clear filters</Button>}
+          action={<Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}
         />
       )}
 

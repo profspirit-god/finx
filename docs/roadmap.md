@@ -2,16 +2,16 @@
 
 ## Index
 
-- [v2.0.0.0 — Polish & Release](#v2000)
+- [v2.0.0.0 — Stable Release](#v2000)
 
-## v2.0.0.0 — Polish & Release
+## v2.0.0.0 — Stable Release
 
-Final pre-stable release. Focus areas:
+Final stable release. Focus areas:
 
 ### Performance
 
 - Lazy-load heavy routes (Data Tools, Dev Mode, Notices, AI) to reduce main bundle size below 500 KB
-- Add `React.lazy` + `Suspense` boundaries with skeletons
+- Verify mobile FPS after v1.10.0.0-rc blur removal on real devices
 
 ### Polish
 
@@ -24,6 +24,7 @@ Final pre-stable release. Focus areas:
 
 - Full a11y audit: focus order, ARIA labels, color contrast on gold accents
 - Screen reader test on Onboarding, Wallets, Records
+- Verify font size Large mode across all pages
 
 ### Privacy & scale
 
@@ -35,4 +36,4 @@ Final pre-stable release. Focus areas:
 - Docs freeze — all markdown files reviewed and consistent
 - `docs/proposal-supabase-feedback.md` archived as `archive/` (historical)
 - README updated for public release
-- Tag `v2.0.0.0` (stable, no `-beta` suffix)
+- Tag `v2.0.0.0` (stable, no suffix)

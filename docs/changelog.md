@@ -13,6 +13,42 @@
 - [v1.0.0.1](#v1001)
 - [v1.0.0.0](#v1000)
 
+## v1.10.0.0-rc
+
+### Added
+
+- **Release Candidate 1** — the polish phase before stable v2.0.0.0.
+- **Boot splash screen** — pulsing FX logo shows while `initDB` runs, eliminating the white flash on first load.
+- **Skeleton loaders on every page** — AuthGuard, Dashboard, Records, Wallets, and Help now show skeletons while data resolves.
+- **Records filter toggle** — filter panel is collapsed by default, freeing vertical space. New "Filter" button in the header with a gold indicator dot when filters are active.
+- **Collapsible dashboard controls** — time range and rate granularity are now inside a "Controls" panel to declutter the default view.
+- **UI Density setting** — Minimal / Standard / Detailed. Minimal hides helper labels (useful for power users), Detailed shows extra hints.
+- **Font size selector** — Small / Standard / Large. Applies immediately and persists across reloads (applied before first paint to avoid layout shift).
+- **New sidebar hierarchy** — Dashboard, Wallets, Records, Data Tools, AI Assistant, Help, Notices; Settings pinned to the bottom below a divider.
+- **Mobile performance fix** — `backdrop-filter` disabled on mobile (<=767px), replaced with solid semi-transparent background. Restores 60fps scrolling. Desktop retains full glassmorphism.
+- **Feedback moved to Help on mobile** — the floating action button is now desktop-only. Mobile users access feedback via Help → Send feedback (Bug / Idea buttons).
+- **Instant readability** — page subtitles now use icon-based counts (`4 [wallet icon]` instead of `4 active wallets`).
+
+### Changed
+
+- `ContextualNudge` is now full-width on all breakpoints.
+- `RecordFilters` inputs have proper labels (fixes blank date inputs on mobile).
+- `RateCards` no longer has redundant internal tabs — the mode is controlled from the dashboard Controls panel.
+- `AppearanceSection` combines font size, density, and reduce-motion in one section.
+
+### Design decisions
+
+- **Blur removal is mobile-only.** Desktop keeps full glass. The visual difference on mobile is minimal — the shadow and border still convey the card.
+- **Font size scaling uses `html { font-size: ... }`.** Tailwind's `rem`-based sizing scales proportionally. No per-component overrides needed.
+- **FAB removal is mobile-only.** Desktop users still get the quick-access FAB. Mobile users go through Help (one extra tap, but gains screen real estate).
+- **UI density and font size persist via localStorage**, not IndexedDB — they're UI preferences, not financial data, and localStorage reads are synchronous (no flash of unstyled content on boot).
+
+### Known gaps
+
+- Desktop and mobile use different feedback entry points (FAB vs Help) — could be unified in a future version by adding an icon button to the TopBar.
+- UI density currently only affects `RecordFilters` labels. Expanding it to other components (buttons, hints) is future work.
+- Rate granularity is set in Controls but the "Rates" card shows a small label instead of the interactive toggle. Functionality preserved, interaction pattern moved.
+
 ## v1.9.0.0-beta
 
 ### Added

@@ -15,6 +15,24 @@ import type { Notice } from './types';
  */
 export const NOTICES: Notice[] = [
     {
+      id: 'n-2026-11-30-rc1-polish',
+      version: '1.10.0.0-rc',
+      date: new Date('2026-11-30T12:00:00Z').getTime(),
+      category: 'feature',
+      title: 'Release Candidate: Performance & Polish',
+      body:
+        'We are in the final stretch! This update focuses entirely on making FinX feel faster, cleaner, and more customizable.\n\n' +
+        '**Performance** — We fixed the mobile scrolling lag. FinX now runs at a smooth 60fps on phones by optimizing heavy visual effects.\n\n' +
+        '**Cleaner UI** — The Dashboard and Records pages are less cluttered. Filters and time ranges are now hidden behind toggle buttons.\n\n' +
+        '**Accessibility** — You can now change the font size (Small / Standard / Large) and set the UI density (Minimal / Standard / Detailed) in Settings.\n\n' +
+        '**Mobile Feedback** — The floating feedback button is now desktop-only. On mobile, you can report bugs and suggest ideas from inside the Help tab to save screen space.\n\n' +
+        '**Sidebar** — We reorganized the menu based on what you use most. Settings is now pinned to the bottom.\n\n' +
+        'Please test the new scrolling performance and let us know what you think!',
+      actionLabel: 'Check Settings',
+      actionHref: '/settings',
+      dismissable: true,
+    },
+    {
       id: 'n-2026-11-29-tutorial-settings-help',
       version: '1.9.0.0-beta',
       date: new Date('2026-11-29T20:00:00Z').getTime(),

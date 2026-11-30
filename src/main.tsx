@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
@@ -16,37 +16,52 @@ import {
 import { initDB } from '@/app/bootstrap/initDB';
 import { initSeed } from '@/app/bootstrap/initSeed';
 import { initPWA } from '@/app/bootstrap/initPWA';
+import BootSplash from '@/app/bootstrap/BootSplash';
 
-async function bootstrap() {
-  try {
-    await initDB();
-    await initSeed();
-  } catch (err) {
-    console.error('[FinX] DB bootstrap failed:', err);
-  }
-  void initPWA();
+function Root() {
+  const [ready, setReady] = useState(false);
 
-  ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>
-      <ErrorBoundary>
-        <ThemeProvider>
-          <MotionProvider>
-            <ToastProvider>
-              <DialogProvider>
-                <TooltipProvider>
-                  <AuthProvider>
-                    <BrowserRouter>
-                      <App />
-                    </BrowserRouter>
-                  </AuthProvider>
-                </TooltipProvider>
-              </DialogProvider>
-            </ToastProvider>
-          </MotionProvider>
-        </ThemeProvider>
-      </ErrorBoundary>
-    </React.StrictMode>,
+  React.useEffect(() => {
+    void (async () => {
+      try {
+        await initDB();
+        await initSeed();
+      } catch (err) {
+        console.error('[FinX] DB bootstrap failed:', err);
+      }
+      void initPWA();
+      // Apply font size before first paint to avoid layout shift
+      const { applySavedFontSize } = await import('@/lib/hooks/useFontSize');
+      applySavedFontSize();
+      setReady(true);
+    })();
+  }, []);
+
+  if (!ready) return <BootSplash />;
+
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <MotionProvider>
+          <ToastProvider>
+            <DialogProvider>
+              <TooltipProvider>
+                <AuthProvider>
+                  <BrowserRouter>
+                    <App />
+                  </BrowserRouter>
+                </AuthProvider>
+              </TooltipProvider>
+            </DialogProvider>
+          </ToastProvider>
+        </MotionProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 
-void bootstrap();
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <Root />
+  </React.StrictMode>
+);

@@ -11,17 +11,18 @@ export default function WalletList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Wallets</h1>
-          <p className="text-sm text-dim mt-1">
-            {active.length} active {active.length === 1 ? 'wallet' : 'wallets'}
-          </p>
-        </div>
-        <ContextualNudge
+      <ContextualNudge
           id="wallets-first-visit"
           message="Wallets hold the money you want to track. Start with the ones you use most — cash, a bank, or a digital wallet."
-        />
+      />
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold">Wallets</h1>
+          <div className="flex items-center gap-1.5 text-sm text-dim mt-1">
+            <span className="font-medium text-white">{active.length}</span>
+            <WalletIcon size={14} strokeWidth={1.75} />
+          </div>
+        </div>
         <Link to="/wallets/new">
           <Button leftIcon={<Plus size={16} strokeWidth={2} />}>Add wallet</Button>
         </Link>

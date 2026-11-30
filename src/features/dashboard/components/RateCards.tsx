@@ -1,4 +1,3 @@
-import { Tabs } from '@/ui';
 import { formatMinor } from '@/lib/format/currency';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import type { RateStats } from '../lib/stats';
@@ -23,15 +22,9 @@ export default function RateCards({ rates, currency, mode, onModeChange }: Props
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Rates</h2>
-        <Tabs
-          tabs={[
-            { id: 'month', label: 'Monthly' },
-            { id: 'day', label: 'Daily' },
-            { id: 'year', label: 'Yearly' },
-          ]}
-          active={mode}
-          onChange={(id) => onModeChange(id as Mode)}
-        />
+        <span className="text-xs text-mute">
+          {mode === 'month' ? 'Monthly' : mode === 'day' ? 'Daily' : 'Yearly'}
+        </span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <RateCard

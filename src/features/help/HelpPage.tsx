@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LifeBuoy, MessageSquare, ExternalLink } from 'lucide-react';
+import { LifeBuoy, MessageSquare, ExternalLink, Bug, Lightbulb } from 'lucide-react';
 import { Button, Notice } from '@/ui';
 import HelpSearch from './components/HelpSearch';
 import CategoryCard from './components/CategoryCard';
@@ -8,12 +8,18 @@ import KeyboardShortcuts from './components/KeyboardShortcuts';
 import PrivacySection from './components/PrivacySection';
 import { FEATURE_CATEGORIES } from './content/featureGuides';
 import { TROUBLESHOOTING_CATEGORY } from './content/troubleshooting';
+import { FeedbackForm } from '@/features/feedback';
+import { useAuthStore } from '@/features/auth';
+import type { FeedbackType } from '@/features/feedback';
 
 const ALL_CATEGORIES = [...FEATURE_CATEGORIES, TROUBLESHOOTING_CATEGORY];
 
 export default function HelpPage() {
   const [targetCategory, setTargetCategory] = useState<string | null>(null);
   const [targetSection, setTargetSection] = useState<string | null>(null);
+  const [feedbackType, setFeedbackType] = useState<FeedbackType | null>(null);
+  const authState = useAuthStore((s) => s.state);
+  const username = authState.status === 'unlocked' ? authState.user.displayName : '';
 
   const handleSearchSelect = (catId: string, sectionId: string) => {
     setTargetCategory(catId);
@@ -80,11 +86,31 @@ export default function HelpPage() {
               <p className="text-sm font-medium">Send feedback</p>
             </div>
             <p className="text-xs text-dim mb-3">
-              Use the floating feedback button at the bottom right of any page to report a bug or suggest an idea.
+              Report a bug or suggest an idea. Sent directly to the developer.
             </p>
-            <Notice variant="info">
-              Your message is sent to the developer. Financial data is never included.
-            </Notice>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<Bug size={14} />}
+                onClick={() => setFeedbackType('bug')}
+              >
+                Bug
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<Lightbulb size={14} />}
+                onClick={() => setFeedbackType('idea')}
+              >
+                Idea
+              </Button>
+            </div>
+            <div className="mt-3">
+              <Notice variant="info">
+                Your message is sent to the developer. Financial data is never included.
+              </Notice>
+            </div>
           </div>
 
           <div className="glass p-4">
@@ -107,6 +133,15 @@ export default function HelpPage() {
           </div>
         </div>
       </div>
+
+      {feedbackType && (
+        <FeedbackForm
+          type={feedbackType}
+          open={!!feedbackType}
+          onClose={() => setFeedbackType(null)}
+          defaultUsername={username}
+        />
+      )}
     </div>
   );
 }
