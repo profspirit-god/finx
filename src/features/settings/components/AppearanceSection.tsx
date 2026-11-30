@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Switch, Notice, Tabs } from '@/ui';
 import { useReduceMotion } from '@/lib/hooks/useReduceMotion';
+import { useFontSize, setFontSize, type FontSize } from '@/lib/hooks/useFontSize';
 import SettingsSection from './SettingsSection';
 
 type Density = 'standard' | 'minimal' | 'detailed';
@@ -18,7 +19,6 @@ export function getUIDensity(): Density {
 export function setUIDensity(d: Density) {
   try {
     localStorage.setItem(STORAGE_KEY, d);
-    // Notify other components to re-read
     window.dispatchEvent(new CustomEvent('finx-density-change', { detail: d }));
   } catch { /* ignore */ }
 }
@@ -27,10 +27,7 @@ export function useUIDensity(): Density {
   const [density, setLocal] = useState<Density>(getUIDensity);
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      setLocal(detail);
-    };
+    const handler = (e: Event) => setLocal((e as CustomEvent).detail);
     window.addEventListener('finx-density-change', handler);
     return () => window.removeEventListener('finx-density-change', handler);
   }, []);
@@ -41,6 +38,7 @@ export function useUIDensity(): Density {
 export default function AppearanceSection() {
   const motion = useReduceMotion();
   const density = useUIDensity();
+  const fontSize = useFontSize();
 
   return (
     <SettingsSection
@@ -52,6 +50,22 @@ export default function AppearanceSection() {
       </Notice>
 
       <div>
+        <p className="text-sm font-medium mb-2">Font size</p>
+        <Tabs
+          tabs={[
+            { id: 'small', label: 'Small' },
+            { id: 'standard', label: 'Standard' },
+            { id: 'large', label: 'Large' },
+          ]}
+          active={fontSize}
+          onChange={(id) => setFontSize(id as FontSize)}
+        />
+        <p className="text-xs text-mute mt-2">
+          Changes take effect immediately. Larger text can help with reading comfort.
+        </p>
+      </div>
+
+      <div className="border-t border-[var(--line)] pt-4">
         <p className="text-sm font-medium mb-2">UI density</p>
         <Tabs
           tabs={[

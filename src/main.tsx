@@ -30,6 +30,9 @@ function Root() {
         console.error('[FinX] DB bootstrap failed:', err);
       }
       void initPWA();
+      // Apply font size before first paint to avoid layout shift
+      const { applySavedFontSize } = await import('@/lib/hooks/useFontSize');
+      applySavedFontSize();
       setReady(true);
     })();
   }, []);
