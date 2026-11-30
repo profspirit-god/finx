@@ -19,3 +19,29 @@
   .text-mute  { color: var(--text-mute); }
   .divider    { height: 1px; background: var(--line); }
 }
+
+/*
+ * Performance on mobile:
+ * backdrop-filter is extremely GPU-heavy on mobile. It forces a separate
+ * compositing layer per element and often drops below 20fps when many cards
+ * are on screen (typical for Wallets, Records, Dashboard).
+ *
+ * At <= 767px, we replace the blur with a slightly more opaque solid background
+ * so the visual hierarchy still reads correctly, but rendering is 60fps.
+ *
+ * Desktop keeps the full glassmorphism effect — wider viewport, better GPU.
+ */
+@media (max-width: 767px) {
+  .glass {
+    background: rgba(26, 26, 26, 0.85);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+  .glass-strong {
+    background: rgba(32, 32, 32, 0.95);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+}

@@ -1,33 +1,44 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Wallet } from 'lucide-react';
-import { Button, EmptyState, ErrorState, Skeleton } from '@/ui';
+import { Plus, Wallet, SlidersHorizontal, X } from 'lucide-react';
+import { Button, EmptyState, ErrorState, Skeleton, Tabs } from '@/ui';
 import { useDashboardStats } from './hooks/useDashboardStats';
 import { useWallets } from '@/features/wallets/hooks/useWallets';
+import { DashboardNoticeBanner } from '@/features/notices';
+import { DashboardChecklist, ExpertWelcomeDialog } from '@/features/tutorial';
 import SummaryCards from './components/SummaryCards';
 import RateCards from './components/RateCards';
-import TimeRangeSelector from './components/TimeRangeSelector';
 import NetWorthChart from './components/NetWorthChart';
 import CashflowChart from './components/CashflowChart';
 import InvestmentDonut from './components/InvestmentDonut';
 import RecentActivity from './components/RecentActivity';
 import type { TimeRange } from './lib/stats';
-import { useCurrency } from '@/lib/hooks/useCurrency';
-import { DashboardNoticeBanner } from '@/features/notices';
-import { DashboardChecklist, ExpertWelcomeDialog } from '@/features/tutorial';
 
 type RateMode = 'month' | 'day' | 'year';
+
+const RANGE_OPTIONS: { id: TimeRange; label: string }[] = [
+  { id: 'month', label: 'This month' },
+  { id: '3months', label: 'Last 3 months' },
+  { id: '6months', label: 'Last 6 months' },
+  { id: 'year', label: 'This year' },
+];
+
+const RATE_OPTIONS: { id: RateMode; label: string }[] = [
+  { id: 'month', label: 'Monthly' },
+  { id: 'day', label: 'Daily' },
+  { id: 'year', label: 'Yearly' },
+];
 
 export default function DashboardPage() {
   const [range, setRange] = useState<TimeRange>('month');
   const [rateMode, setRateMode] = useState<RateMode>('month');
+  const [showControls, setShowControls] = useState(false);
   const { stats, loading, error } = useDashboardStats(range);
   const { wallets } = useWallets();
 
-  const settingsCurrency = useCurrency();
   const currency = useMemo(
-    () => wallets.find((w) => !w.archived)?.currency ?? settingsCurrency,
-    [wallets, settingsCurrency],
+    () => wallets.find((w) => !w.archived)?.currency ?? 'USD',
+    [wallets],
   );
 
   if (error) {
@@ -37,24 +48,58 @@ export default function DashboardPage() {
           title="Dashboard unavailable"
           description={error}
           onRetry={() => window.location.reload()}
-          helpHref="/help#data-errors"
+          helpHref="/help#errors-data"
         />
       </div>
     );
   }
 
+  const rangeLabel = RANGE_OPTIONS.find((o) => o.id === range)?.label ?? 'This month';
+
   return (
     <div className="space-y-6 max-w-6xl">
-      <DashboardNoticeBanner />
-      <DashboardChecklist />
-      <ExpertWelcomeDialog />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold">Dashboard</h1>
           <p className="text-sm text-dim mt-1">Snapshot of your money.</p>
         </div>
-        <TimeRangeSelector value={range} onChange={setRange} />
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs text-mute hidden sm:inline">{rangeLabel}</span>
+          <Button
+            variant={showControls ? 'secondary' : 'ghost'}
+            size="sm"
+            leftIcon={showControls ? <X size={14} /> : <SlidersHorizontal size={14} />}
+            onClick={() => setShowControls((v) => !v)}
+          >
+            {showControls ? 'Close' : 'Controls'}
+          </Button>
+        </div>
       </div>
+
+      {showControls && (
+        <div className="glass-strong p-4 animate-slide-up space-y-4">
+          <div>
+            <p className="text-xs font-medium text-mute uppercase tracking-wide mb-2">Time range</p>
+            <Tabs
+              tabs={RANGE_OPTIONS.map((o) => ({ id: o.id, label: o.label }))}
+              active={range}
+              onChange={(id) => setRange(id as TimeRange)}
+            />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-mute uppercase tracking-wide mb-2">Rate granularity</p>
+            <Tabs
+              tabs={RATE_OPTIONS.map((o) => ({ id: o.id, label: o.label }))}
+              active={rateMode}
+              onChange={(id) => setRateMode(id as RateMode)}
+            />
+          </div>
+        </div>
+      )}
+
+      <DashboardNoticeBanner />
+      <DashboardChecklist />
+      <ExpertWelcomeDialog />
 
       {loading && (
         <>

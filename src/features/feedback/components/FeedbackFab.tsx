@@ -28,7 +28,8 @@ export default function FeedbackFab({ pathname }: { pathname: string }) {
 
   return (
     <>
-      <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end gap-2">
+      {/* Desktop only — hidden on mobile to free up screen space */}
+      <div className="hidden md:flex fixed bottom-6 right-6 z-40 flex-col items-end gap-2">
         {menuOpen && (
           <div className="glass-strong p-2 flex flex-col gap-1 animate-slide-up">
             <button
