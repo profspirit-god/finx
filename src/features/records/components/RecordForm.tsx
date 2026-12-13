@@ -9,6 +9,7 @@ import { formatMinor, parseToMinor } from '@/lib/format/currency';
 import { saveReceipt } from '../api/receipts.repo';
 import ReceiptUploader from './ReceiptUploader';
 import { useWallets } from '@/features/wallets/hooks/useWallets';
+import { useStreak } from '@/features/gamification';
 
 type Mode = 'standard' | 'transfer';
 
@@ -26,7 +27,10 @@ export default function RecordForm() {
   const create = useRecordsStore((s) => s.create);
   const createTransfer = useRecordsStore((s) => s.createTransfer);
   const { wallets, loadState: walletsLoadState } = useWallets();
+  const { litToday } = useStreak();
+
   const activeWallets = useMemo(() => wallets.filter((w) => !w.archived), [wallets]);
+
   const [mode, setMode] = useState<Mode>('standard');
   const [cls, setCls] = useState<CashflowClass>('expense');
   const [walletId, setWalletId] = useState('');
@@ -150,6 +154,14 @@ export default function RecordForm() {
           await useRecordsStore.getState().update(record.id, { receiptId });
         }
       }
+      
+      // Light the streak
+      const streakResult = await litToday();
+      if (streakResult.streakContinued || streakResult.relightConsumed) {
+        const { playStreakLitSound } = await import('@/features/gamification');
+        playStreakLitSound();
+      }
+
       toast.push({
         variant: 'success',
         title: 'Record saved',
@@ -166,7 +178,7 @@ export default function RecordForm() {
     }
   };
 
-    if (walletsLoadState === 'idle' || walletsLoadState === 'loading') {
+  if (walletsLoadState === 'idle' || walletsLoadState === 'loading') {
     return (
       <div className="space-y-4 max-w-xl">
         <Link to="/records">
@@ -347,7 +359,7 @@ export default function RecordForm() {
         </div>
       </div>
 
-      {/* Sticky action bar — always visible, no scrolling needed */}
+      {/* Sticky action bar */}
       <div className="fixed bottom-0 left-0 right-0 md:left-[68px] z-20 glass border-t border-[var(--line)] p-3 flex items-center justify-end gap-2">
         <Link to="/records">
           <Button variant="ghost" type="button">Cancel</Button>

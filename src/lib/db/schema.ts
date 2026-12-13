@@ -56,6 +56,32 @@ export type TutorialProgress = {
   updatedAt: number;
 };
 
+/**
+ * Streak state. A "day" is a calendar day (local time) where the user
+ * recorded at least one transaction. Streaks continue if consecutive days
+ * have transactions. If a day is missed, a "relight" is consumed (up to 3).
+ * After the 4th miss, streak resets to 0.
+ */
+export type StreakState = {
+  id: 'streak_state';
+  currentStreak: number;
+  longestStreak: number;
+  relightsRemaining: number;
+  lastLitDate: string | null;     // YYYY-MM-DD
+  lastRelightDate: string | null; // YYYY-MM-DD
+  totalDaysLit: number;
+  updatedAt: number;
+};
+
+/**
+ * Unlocked achievement record. Presence = unlocked.
+ */
+export type AchievementRecord = {
+  id: string; // matches achievement definition id
+  unlockedAt: number;
+  seen: boolean; // false until user has seen the popup
+};
+
 export interface FinXDB extends DBSchema {
   users: { key: string; value: User };
   settings: { key: string; value: Settings };
@@ -66,7 +92,9 @@ export interface FinXDB extends DBSchema {
   ai_conversations: { key: string; value: AIConversation; indexes: { 'by-updated': number } };
   ai_messages: { key: string; value: AIMessage; indexes: { 'by-conversation': string; 'by-created': number } };
   tutorial_progress: { key: string; value: TutorialProgress };
+  streak_state: { key: string; value: StreakState };
+  achievements: { key: string; value: AchievementRecord };
 }
 
 export const DB_NAME = 'finx';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
