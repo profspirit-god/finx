@@ -15,6 +15,23 @@ import type { Notice } from './types';
  */
 export const NOTICES: Notice[] = [
     {
+      id: 'n-2026-12-13-heart-and-soul',
+      version: '1.11.0.0-rc',
+      date: new Date('2026-12-13T12:00:00Z').getTime(),
+      category: 'feature',
+      title: 'The Heart & Soul Update is here',
+      body:
+        'FinX just got a whole lot more rewarding. We\'ve added a completely new way to interact with your finances.\n\n' +
+        '**Profile Tab** — Check out the new Profile tab in the sidebar. Here you\'ll find your daily recording streak, your longest streak, and a collection of 15 achievements to unlock.\n\n' +
+        '**Dokkaebi Mascot** — Your AI assistant now has a physical form. Meet the Dokkaebi, a formal-wearing, golden-horned guide. You can even give it a custom name in AI Settings.\n\n' +
+        '**Dopamine & Polish** — We added subtle sounds and confetti-style popups when you unlock achievements. Not a fan of the noise? You can turn it off in Settings.\n\n' +
+        '**Faster & Cleaner** — The app should feel significantly snappier on mobile now, and we\'ve decluttered the Records and Dashboard pages.\n\n' +
+        'Thank you for tracking with us. Let us know what you think of the new look!',
+      actionLabel: 'Check Profile',
+      actionHref: '/profile',
+      dismissable: true,
+    },
+    {
       id: 'n-2026-11-30-rc1-polish',
       version: '1.10.0.0-rc',
       date: new Date('2026-11-30T12:00:00Z').getTime(),
