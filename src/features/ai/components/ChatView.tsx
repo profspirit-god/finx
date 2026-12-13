@@ -19,6 +19,8 @@ import {
 import type { AIMessage, AISettings, AIConversation } from '@/lib/db/schema';
 import MessageBubble from './MessageBubble';
 import CommandMenu from './CommandMenu';
+import Mascot from '@/features/gamification/components/Mascot';
+import { useAchievementsStore } from '@/features/gamification/state/achievements.store';
 
 type Props = {
   onOpenSettings: () => void;
@@ -41,6 +43,7 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastConvIdRef = useRef<string | null>(null);
+  const unlockAchievement = useAchievementsStore((s) => s.unlock);
 
   useEffect(() => {
     void (async () => {
@@ -190,6 +193,9 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
         : input.trim();
 
     const convId = await ensureConversation(input);
+        // Trigger achievements
+    void unlockAchievement('conversationalist');
+    if (cmd) void unlockAchievement('ai-commander');
     const userMsg: AIMessage = {
       id: randomId(),
       conversationId: convId,
@@ -375,16 +381,14 @@ export default function ChatView({ onOpenSettings, settings, saveHistory }: Prop
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.length === 0 && (
-            <div className="text-center text-dim text-sm py-12">
-              <p>Ask anything about your finances.</p>
-              <p className="text-xs text-mute mt-2">
-                Type <code className="text-gold-400">/</code> to see commands, or ask a question directly.
-              </p>
-              {!saveHistory && (
-                <p className="text-xs text-mute mt-1">
-                  Chat is cleared when you close the tab. Enable "Save chat history" in Settings to keep conversations.
+            <div className="flex flex-col items-center justify-center text-center py-12 space-y-4">
+              <Mascot mood="wave" size={80} />
+              <div>
+                <h3 className="text-lg font-semibold text-white">How can I help?</h3>
+                <p className="text-sm text-dim mt-1 max-w-xs mx-auto">
+                  I'm your financial assistant. Ask a question or type <code className="text-gold-400">/</code> for commands.
                 </p>
-              )}
+              </div>
             </div>
           )}
           {messages.map((m) => (

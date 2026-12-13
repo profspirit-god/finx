@@ -23,6 +23,7 @@ export default function AISettingsForm({ onClose, onSaved, onHistoryCleared }: P
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [aiName, setAiName] = useState(() => localStorage.getItem('finx_ai_name') || 'FinX');
 
   useEffect(() => {
     void getAISettings().then(setSettings);
@@ -39,6 +40,7 @@ export default function AISettingsForm({ onClose, onSaved, onHistoryCleared }: P
   };
 
   const save = async () => {
+    localStorage.setItem('finx_ai_name', aiName.trim() || 'FinX');
     setError(null);
     if (!settings.baseUrl.trim() || !settings.model.trim()) {
       return setError('Base URL and model are required.');
@@ -95,7 +97,18 @@ export default function AISettingsForm({ onClose, onSaved, onHistoryCleared }: P
     <>
       <div className="space-y-5">
         {error && <Notice variant="error">{error}</Notice>}
-
+        <div className="space-y-4 pb-4 border-b border-[var(--line)]">
+          <div>
+            <label className="block text-sm font-medium text-white mb-1.5">Assistant Name</label>
+            <Input
+              value={aiName}
+              onChange={(e) => setAiName(e.target.value)}
+              placeholder="e.g. FinX, Aria, Dokkaebi"
+              maxLength={20}
+            />
+            <p className="text-xs text-mute mt-1">What should your assistant be called?</p>
+          </div>
+        </div>
         <ProviderSelector provider={settings.provider} onChange={changeProvider} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
