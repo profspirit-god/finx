@@ -1,5 +1,23 @@
 let audioCtx: AudioContext | null = null;
 
+export function isSoundEnabled(): boolean {
+  try {
+    const v = localStorage.getItem('finx_sound_enabled');
+    return v !== 'false'; // Default: enabled
+  } catch {
+    return true;
+  }
+}
+
+export function setSoundEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem('finx_sound_enabled', String(enabled));
+    window.dispatchEvent(new CustomEvent('finx-sound-change', { detail: enabled }));
+  } catch {
+    /* ignore */
+  }
+}
+
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
@@ -16,6 +34,8 @@ function getCtx(): AudioContext | null {
 type Tone = { freq: number; duration: number; delay?: number; gain?: number };
 
 function playTones(tones: Tone[]): void {
+  if (!isSoundEnabled()) return; // Respect preference
+
   const ctx = getCtx();
   if (!ctx) return;
   if (ctx.state === 'suspended') void ctx.resume();
@@ -38,7 +58,6 @@ function playTones(tones: Tone[]): void {
 }
 
 export function playAchievementSound(): void {
-  // Bright ascending arpeggio — like a small fanfare
   playTones([
     { freq: 660, duration: 0.15, delay: 0, gain: 0.05 },
     { freq: 880, duration: 0.15, delay: 0.08, gain: 0.05 },
@@ -47,7 +66,6 @@ export function playAchievementSound(): void {
 }
 
 export function playStreakLitSound(): void {
-  // Warm two-tone chime — satisfying "day is done"
   playTones([
     { freq: 523, duration: 0.2, delay: 0, gain: 0.05 },
     { freq: 784, duration: 0.3, delay: 0.1, gain: 0.05 },
@@ -55,6 +73,5 @@ export function playStreakLitSound(): void {
 }
 
 export function playRecordSavedSound(): void {
-  // Single soft click — subtle acknowledgement
   playTones([{ freq: 440, duration: 0.08, gain: 0.04 }]);
 }

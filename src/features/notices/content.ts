@@ -24,7 +24,7 @@ export const NOTICES: Notice[] = [
         'FinX just got a whole lot more rewarding. We\'ve added a completely new way to interact with your finances.\n\n' +
         '**Profile Tab** — Check out the new Profile tab in the sidebar. Here you\'ll find your daily recording streak, your longest streak, and a collection of 15 achievements to unlock.\n\n' +
         '**Dokkaebi Mascot** — Your AI assistant now has a physical form. Meet the Dokkaebi, a formal-wearing, golden-horned guide. You can even give it a custom name in AI Settings.\n\n' +
-        '**Dopamine & Polish** — We added subtle sounds and confetti-style popups when you unlock achievements. Not a fan of the noise? You can turn it off in Settings.\n\n' +
+        '**Dopamine & Polish** — We added subtle sounds and achievement popups. Turn them off anytime in Settings → Appearance.\n\n' +
         '**Faster & Cleaner** — The app should feel significantly snappier on mobile now, and we\'ve decluttered the Records and Dashboard pages.\n\n' +
         'Thank you for tracking with us. Let us know what you think of the new look!',
       actionLabel: 'Check Profile',

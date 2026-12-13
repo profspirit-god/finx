@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Switch, Notice, Tabs } from '@/ui';
 import { useReduceMotion } from '@/lib/hooks/useReduceMotion';
 import { useFontSize, setFontSize, type FontSize } from '@/lib/hooks/useFontSize';
-import SettingsSection from './SettingsSection';
 import { useTutorial } from '@/features/tutorial';
-// inside component:
+import { isSoundEnabled, setSoundEnabled } from '@/features/gamification/lib/sounds';
+import SettingsSection from './SettingsSection';
 
 type Density = 'standard' | 'minimal' | 'detailed';
 
@@ -42,7 +42,7 @@ export default function AppearanceSection() {
   const density = useUIDensity();
   const fontSize = useFontSize();
   const { progress: tutorialProgress, setMode: setTutorialMode } = useTutorial();
-
+  const [soundOn, setSoundOn] = useState(isSoundEnabled());
 
   return (
     <SettingsSection
@@ -88,6 +88,27 @@ export default function AppearanceSection() {
       </div>
 
       <div className="border-t border-[var(--line)] pt-4">
+        <p className="text-sm font-medium mb-2">Tutorial preference</p>
+        <Tabs
+          tabs={[
+            { id: 'beginner', label: 'Guided' },
+            { id: 'expert', label: 'Expert' },
+          ]}
+          active={tutorialProgress?.mode ?? 'expert'}
+          onChange={(id) => void setTutorialMode(id as 'beginner' | 'expert')}
+        />
+      </div>
+
+      <div className="border-t border-[var(--line)] pt-4 space-y-4">
+        <Switch
+          checked={soundOn}
+          onChange={(v) => {
+            setSoundOn(v);
+            setSoundEnabled(v);
+          }}
+          label="Enable celebration sounds"
+          hint="Chimes play when you unlock achievements or light your streak."
+        />
         <Switch
           checked={motion.effective}
           onChange={(v) => motion.setOverride(v)}
@@ -102,22 +123,11 @@ export default function AppearanceSection() {
           <button
             type="button"
             onClick={() => motion.setOverride(null)}
-            className="text-xs text-gold-400 hover:text-gold-300 mt-2"
+            className="text-xs text-gold-400 hover:text-gold-300"
           >
             Reset to system default
           </button>
         )}
-      </div>
-      <div className="border-t border-[var(--line)] pt-4">
-        <p className="text-sm font-medium mb-2">Tutorial preference</p>
-        <Tabs
-          tabs={[
-            { id: 'beginner', label: 'Guided' },
-            { id: 'expert', label: 'Expert' },
-          ]}
-          active={tutorialProgress?.mode ?? 'expert'}
-          onChange={(id) => void setTutorialMode(id as 'beginner' | 'expert')}
-        />
       </div>
     </SettingsSection>
   );
