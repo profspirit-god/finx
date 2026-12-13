@@ -5,6 +5,7 @@ import { Button, EmptyState, ErrorState, Skeleton } from '@/ui';
 import { useRecords } from '../hooks/useRecords';
 import { useWallets } from '@/features/wallets/hooks/useWallets';
 import { ContextualNudge } from '@/features/tutorial';
+import { useInfiniteRender } from '@/lib/hooks/useInfiniteRender';
 import RecordRow from './RecordRow';
 import RecordFilters, { type FilterState } from './RecordFilters';
 
@@ -32,6 +33,8 @@ export default function RecordList() {
       return true;
     });
   }, [records, filters]);
+
+  const { visible, hasMore, sentinelRef } = useInfiniteRender(filtered, 20);
 
   const hasActiveFilters =
     filters.class !== 'all' || filters.walletId !== 'all' || !!filters.from || !!filters.to || !!filters.search;
@@ -134,11 +137,23 @@ export default function RecordList() {
       )}
 
       {loadState === 'ready' && filtered.length > 0 && (
-        <div className="space-y-2">
-          {filtered.map((r) => (
-            <RecordRow key={r.id} record={r} />
-          ))}
-        </div>
+        <>
+          <div className="space-y-2">
+            {visible.map((r) => (
+              <RecordRow key={r.id} record={r} />
+            ))}
+          </div>
+          {hasMore && (
+            <div ref={sentinelRef} className="flex justify-center py-4">
+              <div className="text-xs text-mute">Loading more…</div>
+            </div>
+          )}
+          {!hasMore && filtered.length > 20 && (
+            <div className="text-center py-4 text-xs text-mute">
+              That's all {filtered.length} records.
+            </div>
+          )}
+        </>
       )}
     </div>
   );
