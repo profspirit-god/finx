@@ -6,6 +6,7 @@ import {
 import SidebarItem from './SidebarItem';
 import { useNotices } from '@/features/notices';
 import { APP_VERSION } from '@/lib/version';
+import { User } from 'lucide-react';
 
 type NavItem = {
   to: string;
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
 ];
 
 const BOTTOM_NAV: NavItem[] = [
+  { to: '/profile',    label: 'Profile',      Icon: User,    pinned: true },
   { to: '/settings',   label: 'Settings',     Icon: Settings, pinned: true },
 ];
 

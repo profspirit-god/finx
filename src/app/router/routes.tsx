@@ -13,6 +13,7 @@ import { NoticesPage } from '@/features/notices';
 import { AIPage } from '@/features/ai';
 import { SettingsPage } from '@/features/settings';
 import { HelpPage } from '@/features/help';
+import { ProfilePage } from '@/features/profile';
 
 
 export const routes: { path: string; element: ReactElement }[] = [
@@ -26,6 +27,7 @@ export const routes: { path: string; element: ReactElement }[] = [
   { path: '/records/:id',  element: <RecordDetail /> },
   { path: '/data-tools',   element: <DataToolsPage /> },
   { path: '/ai',  element: <AIPage /> },
+  { path: '/profile', element: <ProfilePage /> },
   { path: '/settings',     element: <SettingsPage /> },
   { path: '/notices',    element: <NoticesPage /> },
   { path: '/help', element: <HelpPage /> },

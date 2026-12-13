@@ -3,6 +3,8 @@ import { Switch, Notice, Tabs } from '@/ui';
 import { useReduceMotion } from '@/lib/hooks/useReduceMotion';
 import { useFontSize, setFontSize, type FontSize } from '@/lib/hooks/useFontSize';
 import SettingsSection from './SettingsSection';
+import { useTutorial } from '@/features/tutorial';
+// inside component:
 
 type Density = 'standard' | 'minimal' | 'detailed';
 
@@ -39,6 +41,8 @@ export default function AppearanceSection() {
   const motion = useReduceMotion();
   const density = useUIDensity();
   const fontSize = useFontSize();
+  const { progress: tutorialProgress, setMode: setTutorialMode } = useTutorial();
+
 
   return (
     <SettingsSection
@@ -103,6 +107,17 @@ export default function AppearanceSection() {
             Reset to system default
           </button>
         )}
+      </div>
+      <div className="border-t border-[var(--line)] pt-4">
+        <p className="text-sm font-medium mb-2">Tutorial preference</p>
+        <Tabs
+          tabs={[
+            { id: 'beginner', label: 'Guided' },
+            { id: 'expert', label: 'Expert' },
+          ]}
+          active={tutorialProgress?.mode ?? 'expert'}
+          onChange={(id) => void setTutorialMode(id as 'beginner' | 'expert')}
+        />
       </div>
     </SettingsSection>
   );
