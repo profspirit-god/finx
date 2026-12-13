@@ -13,6 +13,39 @@
 - [v1.0.0.1](#v1001)
 - [v1.0.0.0](#v1000)
 
+## v1.11.0.0-rc
+
+### Added
+
+- **Gamification & Personality (The "Heart & Soul" Update)**:
+  - **Profile Tab** (`/profile`) — New dedicated page for user info, streaks, and achievements. Moved out of Settings.
+  - **Streaks** — Tracks consecutive days of recording at least one transaction. Features a fire icon that changes color (Gray → Gold → Orange → Red) based on streak length.
+  - **Streak Relights** — If a day is missed, the streak doesn't immediately die. Users have 3 "relights" to revive it before it resets to zero.
+  - **Achievements System** — 15 predefined milestones (bronze, silver, gold tiers) that unlock based on usage, data volume, and streaks.
+  - **Global Achievement Popups** — Gold slide-in notifications with sound effects when an achievement is unlocked.
+  - **The Dokkaebi Mascot** — A geometric, formal-wearing dokkaebi with a golden horn and red eyes, designed to act as the AI assistant's physical form.
+  - **AI Naming** — Users can now name their AI assistant in Settings.
+  - **Synthesized Sounds** — Web Audio API generated sound effects for achievement unlocks, streak lights, and UI clicks (no external files, works offline).
+- **Performance & UX**:
+  - **Infinite Scrolling** — Records and Wallets lists now render in chunks of 20 to prevent performance drops on large lists.
+- **Settings & Accessibility**:
+  - **UI Density** — Minimal / Standard / Detailed. Minimal hides helper text for power users.
+  - **Font Size** — Small / Standard / Large for accessibility.
+  - **Mobile FAB Relocation** — Floating feedback button is hidden on mobile to save space; moved into the Help tab.
+  - **Collapsible Dashboard Controls** — Time range and rate granularity are hidden behind a toggle button.
+
+### Changed
+
+- Sidebar hierarchy reordered for financial workflow (Dashboard, Wallets, Records, Data Tools, AI, Help, Notices; Settings pinned to bottom).
+- Mobile `backdrop-filter` disabled to fix 5fps scrolling (desktop retains full glassmorphism).
+- Records filter panel collapsed by default behind a "Filter" button.
+
+### Fixed
+
+- **Performance:** Addressed heavy DOM rendering on large lists.
+- **UI:** Fixed blank date inputs and the active-filter indicator dot on mobile.
+- **Sync:** Streak and Achievement stores now properly sync with the DB on mount and re-render correctly.
+
 ## v1.10.0.0-rc
 
 ### Added
