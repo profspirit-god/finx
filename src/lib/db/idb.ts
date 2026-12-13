@@ -6,7 +6,7 @@ let dbPromise: Promise<IDBPDatabase<FinXDB>> | null = null;
 export function getDB(): Promise<IDBPDatabase<FinXDB>> {
   if (!dbPromise) {
     dbPromise = openDB<FinXDB>(DB_NAME, DB_VERSION, {
-      async upgrade(db, oldVersion, newVersion, transaction) {
+      async upgrade(db, oldVersion) {
         if (oldVersion < 1) {
           db.createObjectStore('users', { keyPath: 'id' });
           db.createObjectStore('settings', { keyPath: 'id' });
@@ -36,6 +36,10 @@ export function getDB(): Promise<IDBPDatabase<FinXDB>> {
         if (oldVersion < 4) {
           db.createObjectStore('tutorial_progress', { keyPath: 'id' });
         }
+        if (oldVersion < 5) {
+          db.createObjectStore('streak_state', { keyPath: 'id' });
+          db.createObjectStore('achievements', { keyPath: 'id' });
+        }
       },
       blocked() { console.warn('[FinX] IndexedDB blocked by another tab'); },
       blocking() { console.warn('[FinX] IndexedDB blocking — reload recommended'); },
@@ -47,7 +51,8 @@ export function getDB(): Promise<IDBPDatabase<FinXDB>> {
 
 export type StoreName =
   | 'users' | 'settings' | 'wallets' | 'records' | 'receipts'
-  | 'ai_settings' | 'ai_conversations' | 'ai_messages' | 'tutorial_progress';
+  | 'ai_settings' | 'ai_conversations' | 'ai_messages'
+  | 'tutorial_progress' | 'streak_state' | 'achievements';
 
 export async function dbGetAll(store: StoreName) {
   const db = await getDB();
@@ -58,7 +63,8 @@ export async function dbClearAll(): Promise<void> {
   const db = await getDB();
   const stores: StoreName[] = [
     'users', 'settings', 'wallets', 'records', 'receipts',
-    'ai_settings', 'ai_conversations', 'ai_messages', 'tutorial_progress',
+    'ai_settings', 'ai_conversations', 'ai_messages',
+    'tutorial_progress', 'streak_state', 'achievements',
   ];
   const tx = db.transaction(stores, 'readwrite');
   await Promise.all([...stores.map((s) => tx.objectStore(s).clear()), tx.done]);
