@@ -3,6 +3,7 @@ import Sidebar from './Sidebar/Sidebar';
 import TopBar from './TopBar/TopBar';
 import { FeedbackFab } from '@/features/feedback';
 import { useAchievements } from '@/features/gamification';
+import AchievementPopup from '@/features/gamification/components/AchievementPopup';
 
 export default function AppShell() {
   const { pathname } = useLocation();
@@ -20,6 +21,7 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
+      <AchievementPopup />
       <FeedbackFab pathname={pathname} />
     </div>
   );
